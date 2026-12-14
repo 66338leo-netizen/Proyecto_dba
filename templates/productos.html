@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="mb-2">Productos</h1>
+    <a href="{{ url_for('producto_nuevo') }}" class="btn btn-success mb-2">Nuevo producto</a>
+</div>
+
+<!-- Búsqueda por clave -->
+<form method="GET" action="{{ url_for('productos') }}" class="form-inline mb-3">
+    <label for="q" class="sr-only">Clave</label>
+    <input type="text" class="form-control mr-2 mb-2" id="q" name="q" value="{{ q }}"
+           maxlength="6" placeholder="Buscar por clave">
+    <button type="submit" class="btn btn-outline-light mr-2 mb-2">Buscar</button>
+    {% if q %}<a href="{{ url_for('productos') }}" class="btn btn-link mb-2">Ver todos</a>{% endif %}
+</form>
+
+{% if productos %}
+<div class="table-responsive">
+    <table class="table table-dark table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Clave</th>
+                <th>Descripción</th>
+                <th>Unidad</th>
+                <th class="text-right">Precio</th>
+                <th class="text-right">Existencia</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in productos %}
+            <tr>
+                <td>{{ p.clave }}</td>
+                <td>{{ p.descripcion }}</td>
+                <td>{{ p.unidad }}</td>
+                <td class="text-right">${{ "{:,.2f}".format(p.precio) }}</td>
+                <td class="text-right">{{ p.existencia }}</td>
+                <td class="text-nowrap">
+                    <a href="{{ url_for('producto_editar', clave=p.clave) }}"
+                       class="btn btn-sm btn-primary">Editar</a>
+                    <button type="button" class="btn btn-sm btn-danger"
+                            data-toggle="modal" data-target="#modalEliminar{{ loop.index }}">Eliminar</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Un modal de confirmación por producto (HTML puro, sin JavaScript propio) -->
+{% for p in productos %}
+<div class="modal fade" id="modalEliminar{{ loop.index }}" tabindex="-1" role="dialog"
+     aria-labelledby="tituloModal{{ loop.index }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="tituloModal{{ loop.index }}">Confirmar eliminación</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                ¿Eliminar el producto <strong>{{ p.descripcion }}</strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <form method="POST" action="{{ url_for('producto_eliminar', clave=p.clave) }}" class="m-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="alert alert-info">
+    {% if q %}No se encontró ningún producto con la clave «{{ q }}».{% else %}No hay productos registrados.{% endif %}
+</div>
+{% endif %}
+{% endblock %}

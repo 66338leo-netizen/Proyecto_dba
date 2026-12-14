@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center">
+    <h1 class="text-danger">&#9888; Sin conexión con la base de datos</h1>
+    <p>{{ mensaje }}</p>
+    <div class="alert alert-warning">
+        <strong>Atención:</strong> verifica que PostgreSQL esté activo, que los datos del archivo
+        <code>.env</code> sean correctos y que las funciones y procedimientos existan en pgAdmin.
+    </div>
+    <form action="{{ url_for('conectar_bd') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary">Verificar conexión con la base de datos</button>
+    </form>
+</div>
+{% endblock %}
